@@ -3,84 +3,141 @@ package com.drillvpn
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
+import android.graphics.Typeface
 import android.view.Gravity
+import android.view.animation.LinearInterpolator
 import android.widget.*
+import android.graphics.drawable.GradientDrawable
 
 class MainActivity : Activity() {
 
     private var connected = false
     private lateinit var status: TextView
-    private lateinit var connectButton: Button
+    private lateinit var connectButton: TextView
+    private lateinit var drill: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = Color.rgb(9, 8, 24)
-        window.navigationBarColor = Color.rgb(9, 8, 24)
+        window.statusBarColor = Color.rgb(8, 5, 25)
+        window.navigationBarColor = Color.rgb(8, 5, 25)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(28, 35, 28, 35)
-            setBackgroundColor(Color.rgb(9, 8, 24))
+            setBackgroundColor(Color.rgb(8, 5, 25))
         }
 
-        fun text(value: String, size: Float, color: Int): TextView {
+        fun addText(value: String, size: Float, color: Int): TextView {
             return TextView(this).apply {
                 text = value
                 textSize = size
                 setTextColor(color)
                 gravity = Gravity.CENTER
+                typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
             }
         }
 
-        root.addView(text("DRILL VPN", 34f, Color.WHITE))
-        root.addView(text("ROW! ROW! FIGHT THE POWER!", 12f, Color.GREEN))
+        root.addView(addText("DRILL VPN", 34f, Color.WHITE))
 
-        val drill = text("✥", 100f, Color.rgb(80, 255, 100))
+        root.addView(
+            addText("ROW! ROW! FIGHT THE POWER!", 13f,
+                Color.rgb(80, 255, 100))
+        )
+
+        val space = addText("✦  ✧  ★  ✧  ✦", 22f,
+            Color.rgb(130, 100, 255))
+        root.addView(space)
+
+        drill = addText("✥", 115f, Color.rgb(80, 255, 80))
         root.addView(drill)
 
-        root.addView(text("GIGA DRILL", 25f, Color.rgb(80, 255, 100)))
-        root.addView(text("Выбери регион подключения", 16f, Color.LTGRAY))
+        root.addView(
+            addText("GIGA DRILL", 29f,
+                Color.rgb(80, 255, 100))
+        )
+
+        root.addView(
+            addText("ПРОБУЙ СИЛУ БУРА!", 14f,
+                Color.LTGRAY)
+        )
+
+        val regionLabel = addText(
+            "ВЫБЕРИ РЕГИОН", 15f, Color.WHITE
+        )
+        root.addView(regionLabel)
 
         val regions = Spinner(this)
+
         val adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
-            listOf("Автоматически", "Германия", "Нидерланды",
-                "Финляндия", "США", "Япония")
+            listOf(
+                "Автоматически",
+                "Германия",
+                "Нидерланды",
+                "Финляндия",
+                "США",
+                "Япония"
+            )
         )
+
         regions.adapter = adapter
         root.addView(regions)
 
-        status = text("● НЕ ПОДКЛЮЧЕНО", 16f, Color.RED)
+        status = addText(
+            "● НЕ ПОДКЛЮЧЕНО", 16f, Color.RED
+        )
         root.addView(status)
 
-        connectButton = Button(this).apply {
-            text = "ПОДКЛЮЧИТЬСЯ"
-            textSize = 18f
+        connectButton = addText(
+            "ПОДКЛЮЧИТЬСЯ", 19f, Color.BLACK
+        ).apply {
+            setPadding(35, 20, 35, 20)
+
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(80, 255, 100))
+                cornerRadius = 35f
+            }
+
             setOnClickListener {
                 connected = !connected
-                updateStatus(drill)
+                updateStatus()
             }
         }
 
-        root.addView(connectButton)
-        root.addView(text("DRILL VPN • VERSION 0.1.0", 11f, Color.GRAY))
+        val buttonParams = LinearLayout.LayoutParams(
+            -1, -2
+        )
+        buttonParams.setMargins(0, 25, 0, 20)
+        root.addView(connectButton, buttonParams)
+
+        root.addView(
+            addText("VERSION 0.2.0 • DRILL VPN",
+                11f, Color.GRAY)
+        )
 
         setContentView(root)
     }
 
-    private fun updateStatus(drill: TextView) {
+    private fun updateStatus() {
         if (connected) {
             status.text = "● DEMO MODE"
             status.setTextColor(Color.YELLOW)
-            connectButton.text = "DISCONNECT"
-            drill.animate().rotationBy(1080f).setDuration(1200).start()
+            connectButton.text = "ОТКЛЮЧИТЬСЯ"
+
+            drill.animate()
+                .rotationBy(1080f)
+                .setDuration(1200)
+                .setInterpolator(LinearInterpolator())
+                .start()
+
         } else {
             status.text = "● НЕ ПОДКЛЮЧЕНО"
             status.setTextColor(Color.RED)
             connectButton.text = "ПОДКЛЮЧИТЬСЯ"
+
             drill.animate().cancel()
             drill.rotation = 0f
         }
